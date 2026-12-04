@@ -80,6 +80,15 @@ sheetUrl: "https://docs.google.com/spreadsheets/d/xxxxxxxx/edit?usp=sharing",
 > そのリンクを知っている人なら誰でも見られる状態になります。
 > 個人情報など公開したくない情報が入っていないか、事前に確認してください。
 
+## 次回大会のお知らせを出す方法
+
+`tournaments-data.js` の一番下にある `NEXT_TOURNAMENT` を書き換えると、トップの下に「次回大会」の告知が表示されます。
+
+- 時間・参加費・形式・定員などは、決まったら `""` の中に書くだけで表示されます（空なら表示されません）
+- 開催日を過ぎると告知は自動で消えます
+- 大会が終わったら、結果を `TOURNAMENTS` に追加し、`NEXT_TOURNAMENT` を次の回の内容に書き換えてください
+- 告知を出さないときは `const NEXT_TOURNAMENT = null;` にします
+
 ## GitHub Pagesで公開する手順
 
 1. GitHubで新しいリポジトリを作成する（例: `darts-tournament-archive`）

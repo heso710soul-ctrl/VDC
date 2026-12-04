@@ -7,6 +7,7 @@
   "use strict";
 
   setupSlides();
+  const next = setupNext();
 
   const data = typeof TOURNAMENTS !== "undefined" && Array.isArray(TOURNAMENTS) ? TOURNAMENTS : [];
   const list = document.getElementById("list");
@@ -21,7 +22,10 @@
   const latest = items[0];
 
   // ---------- ヒーロー：最新大会 ----------
-  document.getElementById("latest").innerHTML = `
+  document.getElementById("latest").innerHTML = (next
+      ? `<span><span class="k">次回</span> 第${next.number}回 ${esc(fmtDate(next.date))}</span>
+         <a href="#next">次回大会の詳細</a><span class="br" aria-hidden="true"></span>`
+      : "") + `
     <span><span class="k">最新</span> 第${latest.number}回 ${esc(fmtDate(latest.date))}</span>
     <span><span class="k">優勝</span> <b>${esc(latest.champion || "―")}</b></span>
     <a href="#vdc-${latest.number}" data-open="${latest.number}">結果を見る</a>`;
@@ -149,6 +153,52 @@
     }
     return `<button type="button" class="video" data-id="${esc(t.youtubeId)}" data-title="${esc(t.title || "")}">
       <img class="video__thumb" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">${play}</button>`;
+  }
+
+  // ---------- 次回大会 ----------
+  function setupNext() {
+    const n = typeof NEXT_TOURNAMENT !== "undefined" ? NEXT_TOURNAMENT : null;
+    const box = document.getElementById("next");
+    if (!n || !n.date || !box) return null;
+    const m = String(n.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if (!m) return null;
+    const day = new Date(+m[1], +m[2] - 1, +m[3]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const left = Math.round((day - today) / 86400000);
+    if (left < 0) return null; // 開催日を過ぎたら表示しない
+
+    const wd = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][day.getDay()];
+    const count = left === 0 ? "本日開催" : `開催まであと<b>${left}</b>日`;
+    const rows = [
+      ["会場", n.venue],
+      ["時間", n.time],
+      ["参加費", n.fee],
+      ["形式", n.format],
+      ["定員", n.capacity],
+    ]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`)
+      .join("");
+
+    box.innerHTML = `
+      <div class="wrap next__inner">
+        <div class="next__head">
+          <h2 class="next__title" id="nextTitle">次回大会</h2>
+          <p class="next__count">${count}</p>
+        </div>
+        <div class="next__body">
+          <p class="next__no" aria-label="第${n.number}回">${String(n.number).padStart(2, "0")}</p>
+          <p class="next__date"><span>${esc(fmtDate(n.date))}</span><small>${wd}</small></p>
+          <div class="next__info">
+            ${rows ? `<dl class="facts">${rows}</dl>` : ""}
+            <p class="next__note">${esc(n.note || "詳細は決まりしだいお知らせします。")}</p>
+            ${n.entryUrl ? `<a class="next__entry" href="${esc(n.entryUrl)}" target="_blank" rel="noopener">参加を申し込む</a>` : ""}
+          </div>
+        </div>
+      </div>`;
+    box.hidden = false;
+    return n;
   }
 
   // ---------- 写真スライド ----------
